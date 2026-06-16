@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard X - SECURITY LOCKDOWN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .ld-icon{font-size:8rem;color:var(--neon-red);text-shadow:0 0 40px var(--neon-red),0 0 80px rgba(255,0,68,.6);animation:sirenPulse 1.2s infinite;margin-bottom:30px}
+        .ld-title{font-size:3.5rem;color:var(--neon-red);letter-spacing:5px;text-shadow:0 0 20px var(--neon-red),0 0 50px rgba(255,0,68,.5),0 0 80px rgba(255,0,68,.3);margin-bottom:22px;animation:glitch 3s infinite;font-weight:bold}
+        .ld-status{font-size:1.85rem;color:#ff4444;margin-bottom:28px;letter-spacing:3px;text-shadow:0 0 12px rgba(255,68,68,.6);font-weight:bold}
+        .ld-motivational{font-size:1.5rem;color:#fff;text-shadow:0 0 12px rgba(0,255,242,.5),0 0 30px rgba(0,255,242,.2);margin-bottom:35px;line-height:1.8;max-width:700px}
+        .ld-card{background:rgba(10,10,20,.8);border:1px solid rgba(255,0,68,.3);border-radius:18px;padding:28px 40px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 0 50px rgba(255,0,68,.12),inset 0 0 30px rgba(0,0,0,.3);margin-bottom:35px;display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+        .ld-badge{background:rgba(255,0,68,.08);border:1px solid rgba(255,0,68,.3);border-radius:10px;padding:14px 22px;text-align:center;min-width:160px}
+        .ld-badge-label{font-size:.7rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px}
+        .ld-badge-value{font-size:1.2rem;font-weight:bold;color:var(--neon-red);text-shadow:0 0 8px rgba(255,0,68,.4)}
+        .ld-terminal{background:rgba(0,0,0,.85);border:1px solid rgba(255,0,68,.25);border-radius:14px;padding:22px 26px;max-width:600px;width:100%;text-align:left;font-size:1.1rem;box-shadow:0 0 40px rgba(255,0,68,.1)}
+        .ld-terminal .log-line{color:var(--neon-red);margin-bottom:8px;opacity:0;animation:termIn .5s forwards;font-size:1.1rem}
+        .ld-terminal .log-line::before{content:'[!] ';color:var(--neon-orange);font-weight:bold}
+        @media(max-width:600px){.ld-title{font-size:2rem}.ld-status{font-size:1.3rem}.ld-motivational{font-size:1.1rem}.ld-icon{font-size:5rem}}
+    </style>
+</head>
+<body class="lockdown-body">
+    <canvas id="matrixCanvas"></canvas>
+    <div class="cyber-grid"></div>
+    <div class="lockdown-border"></div>
+    <div class="scanline"></div>
+
+    <div class="lockdown-container">
+        <div class="ld-icon"><i class="fas fa-skull-crossbones"></i></div>
+
+        <div class="ld-title">SECURITY LOCKDOWN INITIATED</div>
+
+        <div class="ld-status">INTERVIEW ATTEMPT FAILED</div>
+
+        <div class="ld-motivational">
+            Interview attempt failed.<br>
+            Better luck next time — keep learning and come back stronger!
+        </div>
+
+        <div class="ld-card">
+            <div class="ld-badge">
+                <div class="ld-badge-label">Status</div>
+                <div class="ld-badge-value">FAILED</div>
+            </div>
+            <div class="ld-badge">
+                <div class="ld-badge-label">Security Level</div>
+                <div class="ld-badge-value">LOCKDOWN</div>
+            </div>
+            <div class="ld-badge">
+                <div class="ld-badge-label">Attempts Used</div>
+                <div class="ld-badge-value">10 / 10</div>
+            </div>
+        </div>
+
+        <div class="ld-terminal">
+            <div class="log-line" style="animation-delay:.3s">Authentication failure threshold exceeded [10/10]</div>
+            <div class="log-line" style="animation-delay:.7s">Session status: LOCKED</div>
+            <div class="log-line" style="animation-delay:1.1s">Security protocol: LOCKDOWN initiated</div>
+            <div class="log-line" style="animation-delay:1.5s">Interview assessment: FAILED</div>
+            <div class="log-line" style="animation-delay:1.9s">Candidate evaluation: Needs Improvement</div>
+            <div class="log-line" style="animation-delay:2.3s">Recommendation: Study and retry</div>
+            <div class="log-line" style="animation-delay:2.7s">Session tokens: INVALIDATED</div>
+            <div class="log-line" style="animation-delay:3.1s">Close browser to reset attempts</div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

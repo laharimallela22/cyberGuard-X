@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard X - SOC Command Center</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo"><i class="fas fa-shield-halved"></i></div>
+        <div class="loading-spinner"></div>
+        <div class="loading-bar-container"><div class="loading-bar"></div></div>
+        <div class="loading-text">LOADING SOC COMMAND CENTER</div>
+    </div>
+    <canvas id="matrixCanvas"></canvas>
+    <div class="cyber-grid"></div>
+    <div class="scanline"></div>
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box" id="modalBox">
+            <div class="modal-icon" id="modalIcon"><i class="fas fa-shield-alt"></i></div>
+            <div class="modal-title" id="modalTitle"></div>
+            <div class="modal-message" id="modalMessage"></div>
+            <div class="modal-attempts" id="modalAttempts"></div>
+            <button class="modal-btn" id="modalBtn" onclick="closeModal()">ACKNOWLEDGE</button>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="dashboard-logo"><i class="fas fa-shield-halved"></i><span>CYBERGUARD X</span></div>
+            <div class="dashboard-nav">
+                <span class="nav-item"><i class="fas fa-user-astronaut"></i> {{ username }}</span>
+                <span class="nav-item"><i class="fas fa-satellite-dish"></i> SOC ONLINE</span>
+                <span class="nav-item"><i class="fas fa-clock"></i> <span id="liveClock">--:--:--</span></span>
+                <button class="logout-btn" id="logoutBtn"><i class="fas fa-power-off"></i> LOGOUT</button>
+            </div>
+        </div>
+
+        <!-- Overview Cards -->
+        <div class="cards-grid">
+            <div class="stat-card"><div class="stat-card-icon" style="color:var(--neon-green)"><i class="fas fa-heart-pulse"></i></div><div class="stat-card-value">98%</div><div class="stat-card-label">Security Health</div></div>
+            <div class="stat-card"><div class="stat-card-icon" style="color:var(--neon-green)"><i class="fas fa-gauge-low"></i></div><div class="stat-card-value">LOW</div><div class="stat-card-label">Threat Level</div></div>
+            <div class="stat-card"><div class="stat-card-icon" style="color:var(--neon-cyan)"><i class="fas fa-shield-halved"></i></div><div class="stat-card-value">48</div><div class="stat-card-label">Blocked Attacks</div></div>
+            <div class="stat-card"><div class="stat-card-icon" style="color:var(--neon-orange)"><i class="fas fa-user-xmark"></i></div><div class="stat-card-value">127</div><div class="stat-card-label">Failed Logins</div></div>
+            <div class="stat-card"><div class="stat-card-icon" style="color:var(--neon-red)"><i class="fas fa-bell"></i></div><div class="stat-card-value">12</div><div class="stat-card-label">Active Alerts</div></div>
+            <div class="stat-card"><div class="stat-card-icon" style="color:var(--neon-red)"><i class="fas fa-bug"></i></div><div class="stat-card-value">3</div><div class="stat-card-label">Critical Vulns</div></div>
+            <div class="stat-card"><div class="stat-card-icon" style="color:var(--neon-orange)"><i class="fas fa-triangle-exclamation"></i></div><div class="stat-card-value">6</div><div class="stat-card-label">Incidents</div></div>
+            <div class="stat-card"><div class="stat-card-icon" style="color:var(--neon-green)"><i class="fas fa-network-wired"></i></div><div class="stat-card-value">Protected</div><div class="stat-card-label">Network Status</div></div>
+        </div>
+
+        <!-- Row: Live Feed + Incidents -->
+        <div class="two-col">
+            <div class="dashboard-section">
+                <div class="section-title"><i class="fas fa-satellite-dish"></i> LIVE THREAT FEED</div>
+                <div id="liveFeed"></div>
+            </div>
+            <div class="dashboard-section">
+                <div class="section-title"><i class="fas fa-fire"></i> INCIDENT RESPONSE CENTER</div>
+                <div class="case-item"><div><span class="case-id">INC-1001</span><span style="color:var(--text-secondary);font-size:.72rem;margin-left:8px">Brute Force Login Attack</span></div><span class="case-status high">HIGH</span></div>
+                <div class="case-item"><div><span class="case-id">INC-1002</span><span style="color:var(--text-secondary);font-size:.72rem;margin-left:8px">SQL Injection Attempt</span></div><span class="case-status critical">CRITICAL</span></div>
+                <div class="case-item"><div><span class="case-id">INC-1003</span><span style="color:var(--text-secondary);font-size:.72rem;margin-left:8px">Suspicious Login Activity</span></div><span class="case-status medium">MEDIUM</span></div>
+                <div class="case-item"><div><span class="case-id">INC-1004</span><span style="color:var(--text-secondary);font-size:.72rem;margin-left:8px">Privilege Escalation Alert</span></div><span class="case-status high">HIGH</span></div>
+            </div>
+        </div>
+
+        <!-- Digital Forensics -->
+        <div class="dashboard-section">
+            <div class="section-title"><i class="fas fa-fingerprint"></i> DIGITAL FORENSICS PANEL</div>
+            <div class="forensics-grid">
+                <div class="forensics-item"><div class="forensics-label">IP Address</div><div class="forensics-value">{{ ip }}</div></div>
+                <div class="forensics-item"><div class="forensics-label">Browser</div><div class="forensics-value">{{ browser }}</div></div>
+                <div class="forensics-item"><div class="forensics-label">Operating System</div><div class="forensics-value">{{ os_name }}</div></div>
+                <div class="forensics-item"><div class="forensics-label">Login Timestamp</div><div class="forensics-value">{{ login_time }}</div></div>
+                <div class="forensics-item"><div class="forensics-label">Session Status</div><div class="forensics-value" style="color:var(--neon-green)"><i class="fas fa-circle" style="font-size:6px;margin-right:4px"></i>ACTIVE</div></div>
+                <div class="forensics-item"><div class="forensics-label">Attempts Used</div><div class="forensics-value">{{ attempts_used }} / 10</div></div>
+                <div class="forensics-item"><div class="forensics-label">Auth Status</div><div class="forensics-value" style="color:var(--neon-green)">AUTHENTICATED</div></div>
+            </div>
+        </div>
+
+        <!-- Row: Threat Intel + Vulnerability -->
+        <div class="two-col">
+            <div class="dashboard-section">
+                <div class="section-title"><i class="fas fa-earth-americas"></i> GLOBAL THREAT INTELLIGENCE</div>
+                <div class="intel-item"><span class="intel-country">🇨🇳 China</span><span class="intel-attack">Brute Force Attack</span><span class="intel-severity high">HIGH</span><span class="feed-time">2m ago</span></div>
+                <div class="intel-item"><span class="intel-country">🇺🇸 USA</span><span class="intel-attack">Port Scan</span><span class="intel-severity medium">MEDIUM</span><span class="feed-time">5m ago</span></div>
+                <div class="intel-item"><span class="intel-country">🇮🇳 India</span><span class="intel-attack">Auth Activity</span><span class="intel-severity low">LOW</span><span class="feed-time">8m ago</span></div>
+                <div class="intel-item"><span class="intel-country">🇩🇪 Germany</span><span class="intel-attack">Malware Detection</span><span class="intel-severity critical">CRITICAL</span><span class="feed-time">12m ago</span></div>
+                <div class="intel-item"><span class="intel-country">🇧🇷 Brazil</span><span class="intel-attack">Firewall Event</span><span class="intel-severity medium">MEDIUM</span><span class="feed-time">15m ago</span></div>
+                <div class="intel-item"><span class="intel-country">🇸🇬 Singapore</span><span class="intel-attack">Threat Intel Update</span><span class="intel-severity low">LOW</span><span class="feed-time">20m ago</span></div>
+            </div>
+            <div class="dashboard-section">
+                <div class="section-title"><i class="fas fa-bug"></i> VULNERABILITY MANAGEMENT</div>
+                <table class="vuln-table">
+                    <thead><tr><th>CVE</th><th>Severity</th><th>Target</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr><td style="color:var(--neon-cyan)">CVE-2026-1001</td><td><span class="case-status critical">CRITICAL</span></td><td>Auth Server</td><td style="color:var(--neon-red)">Open</td></tr>
+                        <tr><td style="color:var(--neon-cyan)">CVE-2026-1002</td><td><span class="case-status medium">MEDIUM</span></td><td>Web Portal</td><td style="color:var(--neon-orange)">In Progress</td></tr>
+                        <tr><td style="color:var(--neon-cyan)">CVE-2026-1003</td><td><span class="case-status low">LOW</span></td><td>Dashboard</td><td style="color:var(--neon-green)">Monitoring</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Row: Security Logs + Threat Intel Center -->
+        <div class="two-col">
+            <div class="dashboard-section">
+                <div class="section-title"><i class="fas fa-terminal"></i> SECURITY LOGS</div>
+                <div class="log-viewer" id="securityLogs"></div>
+            </div>
+            <div class="dashboard-section">
+                <div class="section-title"><i class="fas fa-crosshairs"></i> THREAT INTELLIGENCE CENTER</div>
+                <div class="threat-intel-card">
+                    <div class="tic-item"><div class="tic-label">Top Threat</div><div class="tic-value" style="font-size:.78rem">Credential Stuffing</div></div>
+                    <div class="tic-item"><div class="tic-label">Threat Score</div><div class="tic-value">82/100</div></div>
+                    <div class="tic-item"><div class="tic-label">Risk Rating</div><div class="tic-value" style="color:var(--neon-orange)">MEDIUM</div></div>
+                    <div class="tic-item"><div class="tic-label">Trend</div><div class="tic-value" style="color:var(--neon-red)">↑ Increasing</div></div>
+                </div>
+                <div style="margin-top:12px;padding:10px;background:rgba(0,0,0,.2);border-radius:8px;font-size:.7rem;color:var(--text-secondary);border:1px solid rgba(0,255,242,.06)">
+                    <strong style="color:var(--neon-cyan)">Recommended Action:</strong> Enable additional monitoring and enforce MFA for all privileged accounts.
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Analytics -->
+        <div class="dashboard-section">
+            <div class="section-title"><i class="fas fa-chart-area"></i> SECURITY ANALYTICS</div>
+            <div class="chart-container"><canvas id="securityChart"></canvas></div>
+        </div>
+
+        <!-- Candidate Report -->
+        <div class="dashboard-section report-card-animated">
+            <div class="section-title"><i class="fas fa-user-check"></i> CANDIDATE SECURITY REPORT</div>
+            <div class="report-grid">
+                <div class="report-item"><div class="report-item-label">Auth Status</div><div class="report-item-value" style="color:var(--neon-green)"><i class="fas fa-check-circle" style="margin-right:4px"></i>SUCCESS</div></div>
+                <div class="report-item"><div class="report-item-label">Attempts Used</div><div class="report-item-value">{{ attempts_used }}</div></div>
+                <div class="report-item"><div class="report-item-label">Risk Rating</div><div class="report-item-value {% if risk_rating == 'LOW' %}low{% elif risk_rating == 'MEDIUM' %}medium{% else %}high{% endif %}">{{ risk_rating }}</div></div>
+                <div class="report-item"><div class="report-item-label">Security Score</div><div class="report-item-value">{{ security_score }}%</div></div>
+                <div class="report-item"><div class="report-item-label">Classification</div><div class="report-item-value">{% if classification == 'Elite Defender' %}<span class="badge badge-elite"><i class="fas fa-trophy" style="margin-right:3px"></i>{{ classification }}</span>{% elif classification == 'Advanced Security Analyst' %}<span class="badge badge-advanced"><i class="fas fa-star" style="margin-right:3px"></i>{{ classification }}</span>{% elif classification == 'Intermediate Analyst' %}<span class="badge badge-intermediate"><i class="fas fa-medal" style="margin-right:3px"></i>{{ classification }}</span>{% else %}<span class="badge badge-needs-improvement"><i class="fas fa-triangle-exclamation" style="margin-right:3px"></i>{{ classification }}</span>{% endif %}</div></div>
+                <div class="report-item"><div class="report-item-label">Source IP</div><div class="report-item-value" style="font-size:.82rem">{{ ip }}</div></div>
+            </div>
+        </div>
+
+        <!-- Row: Monitoring + Audit Logs -->
+        <div class="two-col">
+            <div class="dashboard-section">
+                <div class="section-title"><i class="fas fa-gauge-high"></i> SYSTEM MONITORING</div>
+                <div class="monitor-grid">
+                    <div class="monitor-item"><div class="monitor-label">CPU</div><div class="monitor-value" id="cpuUsage">--</div><div class="monitor-bar"><div class="monitor-bar-fill" id="cpuUsageBar"></div></div></div>
+                    <div class="monitor-item"><div class="monitor-label">RAM</div><div class="monitor-value" id="ramUsage">--</div><div class="monitor-bar"><div class="monitor-bar-fill" id="ramUsageBar"></div></div></div>
+                    <div class="monitor-item"><div class="monitor-label">Network</div><div class="monitor-value" id="networkTraffic">--</div><div class="monitor-bar"><div class="monitor-bar-fill" id="networkTrafficBar"></div></div></div>
+                    <div class="monitor-item"><div class="monitor-label">Security</div><div class="monitor-value" id="securityHealth">--</div><div class="monitor-bar"><div class="monitor-bar-fill" id="securityHealthBar"></div></div></div>
+                </div>
+            </div>
+            <div class="dashboard-section">
+                <div class="section-title"><i class="fas fa-clipboard-list"></i> AUDIT LOG</div>
+                <table class="audit-table">
+                    <thead><tr><th>Action</th><th>Status</th><th>IP</th><th>Time</th></tr></thead>
+                    <tbody id="auditLogBody">
+                        <tr><td>LOGIN_SUCCESS</td><td style="color:var(--neon-green)">GRANTED</td><td>{{ ip }}</td><td>{{ login_time }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- CyberBot -->
+    <div class="cyberbot">
+        <div class="cyberbot-panel" id="cyberbotPanel">
+            <div class="cyberbot-header"><span><i class="fas fa-robot"></i> CyberBot v2.0</span><button class="cyberbot-close" id="cyberbotClose"><i class="fas fa-xmark"></i></button></div>
+            <div class="cyberbot-body">
+                <div style="font-size:.68rem;color:var(--text-secondary);margin-bottom:10px">Select a cybersecurity topic:</div>
+                <div class="cyberbot-topics">
+                    <button class="topic-btn" data-topic="SQL Injection"><i class="fas fa-database"></i> SQL Injection</button>
+                    <button class="topic-btn" data-topic="XSS"><i class="fas fa-code"></i> XSS</button>
+                    <button class="topic-btn" data-topic="CSRF"><i class="fas fa-shuffle"></i> CSRF</button>
+                    <button class="topic-btn" data-topic="Malware"><i class="fas fa-virus"></i> Malware</button>
+                    <button class="topic-btn" data-topic="Phishing"><i class="fas fa-fish"></i> Phishing</button>
+                    <button class="topic-btn" data-topic="VPN"><i class="fas fa-lock"></i> VPN</button>
+                    <button class="topic-btn" data-topic="Firewall"><i class="fas fa-fire"></i> Firewall</button>
+                    <button class="topic-btn" data-topic="Encryption"><i class="fas fa-shield-halved"></i> Encryption</button>
+                    <button class="topic-btn" data-topic="MFA"><i class="fas fa-key"></i> MFA</button>
+                </div>
+                <div class="cyberbot-answer" id="cyberbotAnswer">Click a topic for cybersecurity insights.</div>
+            </div>
+        </div>
+        <button class="cyberbot-toggle" id="cyberbotToggle" title="CyberBot"><i class="fas fa-robot"></i></button>
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
